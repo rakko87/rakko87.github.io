@@ -11,7 +11,7 @@
     <div id="pi" class="alert alert-primary"></div>
     <py-script>
       import datetime as dt
-      pyscript.write('today', dt.date.today().strftime('%A %B %d, %Y'))
+      pyscript.write('today', dt.date.today().strftime('%A %B %d, %Y Week #%W'))
 
       def compute_pi(n):
           pi = 2
@@ -21,6 +21,16 @@
 
       pi = compute_pi(100000)
       pyscript.write('pi', f'π is approximately {pi:.3f}')
+
+      tics = [dt.now]
+      for _ in range(60*60*6):
+        
     </py-script>
+    <!-- <py-script>
+      import datetime as dt
+      
+      pyscript.write('today', dt.date.today().strftime('%A %B %d, %Y Week #%W'))
+      </py-script> -->
   </body>
 </html>
+      <!-- pyscript.write("",str(dt.date.today())) -->
