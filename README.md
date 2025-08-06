@@ -16,3 +16,12 @@ $$\left( \sum_{k=1}^n a_k b_k \right)^2 \leq \left( \sum_{k=1}^n a_k^2 \right) \
 rgb(9, 105, 218)
 
 
+Programming
+===========
+
+zero-index
+----------
+
+data[0] -> offset zero from the beginning
+
+data[1] -> offset 1 from the beginning
