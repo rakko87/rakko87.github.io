@@ -3,28 +3,42 @@
       <link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
       <script defer src="./pyscript.js"></script>
       <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+
+      <!-- this is a way to automatically bootstrap polyscript -->
+        <!-- <script type="module" src="https://cdn.jsdelivr.net/npm/polyscript"></script> -->
+  
     </head>
 
   <body>
     <b><p>Today is <u><label id='today'></label></u></p></b>
+    <b><p>Characters <u><label id='unicode'></label></u></p></b>
     <br>
     <div id="pi" class="alert alert-primary"></div>
+
     <py-script>
       import datetime as dt
       pyscript.write('today', dt.date.today().strftime('%A %B %d, %Y Week #%W'))
+    </py-script>
 
-      def compute_pi(n):
-          pi = 2
-          for i in range(1,n):
-              pi *= 4 * i ** 2 / (4 * i ** 2 - 1)
-          return pi
+    <py-script>
+codepoints = list(range(256)) + list(range(10241, 10496))
 
-      pi = compute_pi(100000)
-      pyscript.write('pi', f'π is approximately {pi:.3f}')
+chars = [chr(i) for i in codepoints if chr(i).isprintable()] + ["Á","á","Ð", "ç","è","é" ]
+got = "  ".join(chars)
+pyscript.write('unicode', got)
+</py-script>
 
-      tics = [dt.now]
-      for _ in range(60*60*6):
-        
+<py-script>
+    import datetime as dt
+    pyscript.write('today', dt.date.today().strftime('%A %B %d, %Y Week #%W'))
+    def compute_pi(n):
+      pi = 2
+      for i in range(1,n):
+        pi *= 4 * i ** 2 / (4 * i ** 2 - 1)
+      return pi
+
+    pi = compute_pi(100000)
+    pyscript.write('pi', f'π is approximately {pi:.3f}')
     </py-script>
     <!-- <py-script>
       import datetime as dt
