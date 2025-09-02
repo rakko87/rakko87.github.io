@@ -25,3 +25,18 @@ zero-index
 data[0] -> offset zero from the beginning
 
 data[1] -> offset 1 from the beginning
+Computer Science
+================
+
+
+Queue
+-----
+
+First In First Out
+
+
+
+Stack
+-----
+
+Last in First Out
