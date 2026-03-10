@@ -40,3 +40,22 @@ Stack
 -----
 
 Last in First Out
+
+
+Show svg from url in shiny!
+=========================
+
+```python
+from shiny import render, ui,reactive
+from shiny.express import input
+from datetime import datetime
+from time import ctime
+
+tic = datetime.now()
+
+ui.panel_title("\nHello Shiny!")
+
+@render.ui
+def img1():
+    return ui.img(src="https://www.yr.no/nb/innhold/1-72837/meteogram.svg")
+```
