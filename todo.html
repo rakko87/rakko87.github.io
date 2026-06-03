@@ -235,7 +235,7 @@
 
         function formatTime(timestamp) {
             const date = new Date(timestamp);
-            return date.toLocaleString('en-US', {
+            return date.toLocaleString('no-NO', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric',
@@ -305,7 +305,7 @@
                 li.innerHTML = `
                     <div class="todo-content">
                         <div class="todo-text">${escapeHtml(todo.text)}</div>
-                        <div class="todo-time">Added: ${formatTime(todo.timestamp)}</div>
+                        <div class="todo-time"> ${formatTime(todo.timestamp)}</div>
                     </div>
                     <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
                 `;
