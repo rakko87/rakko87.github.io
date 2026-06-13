@@ -32,9 +32,17 @@
 
         h1 {
             color: #333;
-            margin-bottom: 25px;
+            margin-bottom: 12px;
             text-align: center;
             font-size: 28px;
+        }
+
+        .current-time {
+            color: #555;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 0.01em;
         }
 
         .input-group {
@@ -122,6 +130,12 @@
             font-size: 12px;
         }
 
+        .todo-diff {
+            color: #555;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
         .delete-btn {
             background: #ff6b6b;
             color: white;
@@ -161,12 +175,61 @@
         .clear-all-btn:hover {
             background: #e0e0e0;
         }
+
+        .stopwatch-footer {
+            position: fixed;
+            left: 50%;
+            bottom: 16px;
+            transform: translateX(-50%);
+            width: min(520px, calc(100vw - 32px));
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .stopwatch-time {
+            color: #222;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            min-width: 130px;
+            text-align: center;
+        }
+
+        .stopwatch-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .copy-btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>📝 Todo List</h1>
-        
+        <div class="current-time" id="currentTime">13.Juni 20:40 (uke 22)</div>
         <div class="input-group">
             <input 
                 type="text" 
@@ -184,6 +247,15 @@
         </div>
 
         <button class="clear-all-btn" id="clearAllBtn">Clear All Todos</button>
+    </div>
+
+    <div class="stopwatch-footer" id="stopwatchFooter">
+        <div>
+            <div class="stopwatch-time" id="stopwatchTime">00:00:00</div>
+        </div>
+        <div class="stopwatch-actions">
+            <button class="copy-btn" id="pasteTimerBtn">Paste to Input</button>
+        </div>
     </div>
 
     <script>
@@ -236,7 +308,8 @@
         function formatTime(timestamp) {
             const date = new Date(timestamp);
             return date.toLocaleString('no-NO', {
-                month: 'short',
+                month: 'long',
+                weekday: "long",
                 day: 'numeric',
                 year: 'numeric',
                 hour: '2-digit',
@@ -247,11 +320,6 @@
         function addTodo() {
             const input = document.getElementById('todoInput');
             const text = input.value.trim();
-
-            if (text === '') {
-                alert('Please enter a todo item');
-                return;
-            }
 
             const todo = {
                 id: Date.now(),
@@ -302,13 +370,17 @@
             todos.forEach(todo => {
                 const li = document.createElement('li');
                 li.className = 'todo-item';
+                li.dataset.todoId = todo.id;
                 li.innerHTML = `
                     <div class="todo-content">
                         <div class="todo-text">${escapeHtml(todo.text)}</div>
                         <div class="todo-time"> ${formatTime(todo.timestamp)}</div>
+                        <div class="todo-diff"></div>
                     </div>
                     <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
                 `;
+                li.addEventListener('mouseenter', () => showTimeDifferences(todo.id));
+                li.addEventListener('mouseleave', hideTimeDifferences);
                 list.appendChild(li);
             });
         }
@@ -324,9 +396,100 @@
             return text.replace(/[&<>"']/g, m => map[m]);
         }
 
+        // Stopwatch
+        const stopwatchStart = Date.now();
+        let stopwatchInterval = null;
+
+        function formatElapsedTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const seconds = String(totalSeconds % 60).padStart(2, '0');
+            return `${hours}:${minutes}:${seconds}`;
+        }
+
+        function updateStopwatch() {
+            const elapsed = Date.now() - stopwatchStart;
+            document.getElementById('stopwatchTime').textContent = formatElapsedTime(elapsed);
+        }
+
+        function pasteStopwatchTime() {
+            const input = document.getElementById('todoInput');
+            input.value = document.getElementById('stopwatchTime').textContent;
+            input.focus();
+        }
+
+        function startStopwatch() {
+            updateStopwatch();
+            stopwatchInterval = setInterval(updateStopwatch, 1000);
+        }
+
+        function formatTimeDifference(ms) {
+            const totalMinutes = Math.floor(Math.abs(ms) / 60000);
+            const days = Math.floor(totalMinutes / 1440);
+            const hours = Math.floor((totalMinutes % 1440) / 60);
+            const minutes = totalMinutes % 60;
+            return `${days} days, ${hours} hours ${String(minutes).padStart(2, '0')} minutes`;
+        }
+
+        function showTimeDifferences(referenceId) {
+            const reference = todos.find(todo => todo.id === referenceId);
+            if (!reference) return;
+
+            document.querySelectorAll('.todo-item').forEach(item => {
+                const itemId = Number(item.dataset.todoId);
+                const diffEl = item.querySelector('.todo-diff');
+                if (!diffEl) return;
+
+                if (itemId === referenceId) {
+                    diffEl.textContent = '';
+                    return;
+                }
+
+                const todo = todos.find(todo => todo.id === itemId);
+                if (!todo) return;
+                const diffText = formatTimeDifference(todo.timestamp - reference.timestamp);
+                diffEl.textContent = diffText;
+            });
+        }
+
+        function hideTimeDifferences() {
+            document.querySelectorAll('.todo-diff').forEach(diffEl => {
+                diffEl.textContent = '';
+            });
+        }
+
+        function getIsoWeekNumber(date) {
+            const tmp = new Date(date.getTime());
+            tmp.setHours(0, 0, 0, 0);
+            tmp.setDate(tmp.getDate() + 3 - ((tmp.getDay() + 6) % 7));
+            const week1 = new Date(tmp.getFullYear(), 0, 4);
+            return 1 + Math.round(((tmp.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+        }
+
+        function formatCurrentTime(date) {
+            const day = date.getDate();
+            const month = date.toLocaleString('no-NO', { month: 'long' });
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            const week = getIsoWeekNumber(date);
+            return `${day}.${month} ${hours}:${minutes}:${seconds} (uke ${week})`;
+        }
+
+        function updateCurrentTime() {
+            document.getElementById('currentTime').textContent = formatCurrentTime(new Date());
+        }
+
+        function startCurrentTime() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+        }
+
         // Event listeners
         document.getElementById('addBtn').addEventListener('click', addTodo);
         document.getElementById('clearAllBtn').addEventListener('click', clearAllTodos);
+        document.getElementById('pasteTimerBtn').addEventListener('click', pasteStopwatchTime);
         
         document.getElementById('todoInput').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
@@ -336,6 +499,8 @@
 
         // Initialize
         loadTodos();
+        startStopwatch();
+        startCurrentTime();
     </script>
 </body>
 </html>
