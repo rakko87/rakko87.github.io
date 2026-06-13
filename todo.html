@@ -247,6 +247,7 @@
         </div>
 
         <button class="clear-all-btn" id="clearAllBtn">Clear All Todos</button>
+        <button class="clear-all-btn" id="exportCsvBtn">Export CSV</button>
     </div>
 
     <div class="stopwatch-footer" id="stopwatchFooter">
@@ -429,7 +430,11 @@
             const days = Math.floor(totalMinutes / 1440);
             const hours = Math.floor((totalMinutes % 1440) / 60);
             const minutes = totalMinutes % 60;
-            return `${days} days, ${hours} hours ${String(minutes).padStart(2, '0')} minutes`;
+            const parts = [];
+            if (days > 0) parts.push(`${days} days`);
+            if (hours > 0) parts.push(`${hours} hours`);
+            parts.push(`${String(minutes).padStart(2, '0')} minutes`);
+            return parts.join(', ');
         }
 
         function showTimeDifferences(referenceId) {
@@ -486,9 +491,34 @@
             setInterval(updateCurrentTime, 1000);
         }
 
+        function exportTodosAsCsv() {
+            if (todos.length === 0) {
+                alert('No todos to export.');
+                return;
+            }
+
+            const csvRows = ["timestamp,note"];
+            todos.forEach(todo => {
+                const timestamp = new Date(todo.timestamp).toISOString();
+                const note = todo.text.replace(/"/g, '""');
+                csvRows.push(`"${timestamp}","${note}"`);
+            });
+
+            const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'todos.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
         // Event listeners
         document.getElementById('addBtn').addEventListener('click', addTodo);
         document.getElementById('clearAllBtn').addEventListener('click', clearAllTodos);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportTodosAsCsv);
         document.getElementById('pasteTimerBtn').addEventListener('click', pasteStopwatchTime);
         
         document.getElementById('todoInput').addEventListener('keypress', (e) => {
