@@ -3,6 +3,17 @@ Testing github pages with plain html documents, pyscript and pyodide.
 Link to page
 [rakko87.github.io](https://rakko87.github.io)  
 
+
+
+2026-Desember-14
+================
+
+Test locally:
+
+`python3 -m http.server`
+
+
+
 Math
 ====
 
